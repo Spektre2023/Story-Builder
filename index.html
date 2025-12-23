@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Story Builder Coach (Lincoln)</title>
+<style>
+  :root{
+    --bg:#0b1020;
+    --panel:#121a33;
+    --panel2:#0f1630;
+    --text:#eef2ff;
+    --muted:#b7c0e6;
+    --accent:#7dd3fc;
+    --good:#86efac;
+    --warn:#fde68a;
+    --bad:#fca5a5;
+    --line:rgba(255,255,255,.10);
+    --shadow: 0 16px 50px rgba(0,0,0,.35);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    background: radial-gradient(1200px 900px at 15% 10%, rgba(125, 211, 252,.18), transparent 60%),
+                radial-gradient(900px 700px at 90% 20%, rgba(134, 239, 172,.12), transparent 55%),
+                radial-gradient(900px 700px at 50% 95%, rgba(253, 230, 138,.10), transparent 60%),
+                var(--bg);
+    color:var(--text);
+  }
+  header{
+    position:sticky; top:0; z-index:50;
+    backdrop-filter: blur(10px);
+    background: linear-gradient(to bottom, rgba(11,16,32,.92), rgba(11,16,32,.65));
+    border-bottom: 1px solid var(--line);
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:18px 18px 28px;}
+  .titlebar{
+    display:flex; gap:14px; align-items:center; justify-content:space-between;
+  }
+  .brand{
+    display:flex; align-items:center; gap:12px;
+  }
+  .logo{
+    width:44px;height:44px;border-radius:14px;
+    background: linear-gradient(135deg, rgba(125,211,252,.95), rgba(134,239,172,.85));
+    box-shadow: var(--shadow);
+    display:grid; place-items:center;
+    color:#06111f; font-weight:900;
+  }
+  h1{font-size:18px;margin:0}
+  .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .pill{
+    font-size:12px; color: var(--muted);
+    border:1px solid var(--line);
+    padding:8px 10px; border-radius:999px;
+    display:flex; gap:10px; align-items:center;
+    background: rgba(18,26,51,.55);
+  }
+  .pill b{color:var(--text); font-weight:800}
+  .grid{
+    display:grid; gap:14px;
+    grid-template-columns: 1.1fr .9fr;
+  }
+  @media (max-width: 980px){ .grid{grid-template-columns:1fr} }
+  .card{
+    background: linear-gradient(180deg, rgba(18,26,51,.92), rgba(15,22,48,.92));
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+  }
+  .card h2{
+    margin:0; padding:14px 16px;
+    font-size:14px;
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between;
+    background: rgba(255,255,255,.02);
+  }
+  .card .body{padding:14px 16px}
+  .tabs{
+    display:flex; gap:8px; flex-wrap:wrap;
+  }
+  .tab{
+    border:1px solid var(--line);
+    background: rgba(255,255,255,.02);
+    color:var(--text);
+    border-radius:999px;
+    padding:10px 12px;
+    font-weight:700;
+    font-size:13px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .tab[aria-selected="true"]{
+    border-color: rgba(125,211,252,.55);
+    background: rgba(125,211,252,.12);
+  }
+  .row{display:flex; gap:10px; flex-wrap:wrap}
+  label{font-size:12px;color:var(--muted);display:block;margin:0 0 6px}
+  input, textarea, select{
+    width:100%;
+    border-radius: 14px;
+    border:1px solid var(--line);
+    background: rgba(6,10,22,.65);
+    color: var(--text);
+    padding:12px 12px;
+    outline:none;
+    font-size:14px;
+  }
+  textarea{min-height:150px; resize:vertical; line-height:1.35}
+  .mini{min-height:88px}
+  .btn{
+    border-radius: 14px;
+    border:1px solid rgba(125,211,252,.35);
+    background: rgba(125,211,252,.10);
+    color: var(--text);
+    padding:11px 12px;
+    font-weight:800;
+    font-size:13px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .btn.secondary{
+    border-color: var(--line);
+    background: rgba(255,255,255,.02);
+    color: var(--text);
+  }
+  .btn.good{
+    border-color: rgba(134,239,172,.35);
+    background: rgba(134,239,172,.10);
+  }
+  .btn.warn{
+    border-color: rgba(253,230,138,.35);
+    background: rgba(253,230,138,.10);
+  }
+  .btn.bad{
+    border-color: rgba(252,165,165,.35);
+    background: rgba(252,165,165,.10);
+  }
+  .btn:active{transform: translateY(1px)}
+  .hint{
+    font-size:12px;color:var(--muted);
+    margin-top:10px; line-height:1.35;
+  }
+  .kpi{
+    display:grid; grid-template-columns: repeat(4, 1fr);
+    gap:10px;
+  }
+  @media (max-width: 650px){ .kpi{grid-template-columns: repeat(2,1fr)} }
+  .k{
+    border:1px solid var(--line);
+    background: rgba(255,255,255,.02);
+    border-radius:16px;
+    padding:10px 12px;
+  }
+  .k .n{font-weight:900;font-size:16px}
+  .k .t{font-size:12px;color:var(--muted);margin-top:2px}
+  .badge{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:8px 10px;
+    border-radius: 999px;
+    border:1px solid var(--line);
+    background: rgba(255,255,255,.02);
+    font-size:12px; color: var(--muted);
+  }
+  .badge b{color:var(--text)}
+  .bar{
+    height:10px;border-radius:999px;border:1px solid var(--line);
+    background: rgba(255,255,255,.03);
+    overflow:hidden;
+  }
+  .bar > div{
+    height:100%;
+    width: 0%;
+    background: linear-gradient(90deg, rgba(125,211,252,.9), rgba(134,239,172,.85));
+  }
+  .section{display:none}
+  .section.active{display:block}
+  .list{display:grid; gap:10px}
+  .item{
+    border:1px solid var(--line);
+    background: rgba(255,255,255,.02);
+    border-radius: 16px;
+    padding:12px 12px;
+  }
+  .item h3{margin:0 0 6px;font-size:13px}
+  .item p{margin:0; font-size:12px; color: var(--muted); line-height:1.35}
+  .scoreline{
+    display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+    margin-top:10px;
+  }
+  .chip{
+    font-size:12px;
+    border:1px solid var(--line);
+    padding:6px 10px;
+    border-radius:999px;
+    background: rgba(255,255,255,.02);
+  }
+  .chip.good{border-color:rgba(134,239,172,.35); background:rgba(134,239,172,.08)}
+  .chip.warn{border-color:rgba(253,230,138,.35); background:rgba(253,230,138,.08)}
+  .chip.bad{border-color:rgba(252,165,165,.35); background:rgba(252,165,165,.08)}
+  .two{
+    display:grid; grid-template-columns: 1fr 1fr; gap:10px;
+  }
+  @media (max-width: 650px){ .two{grid-template-columns:1fr} }
+  .quote{
+    font-size:12px;
+    border-left:3px solid rgba(125,211,252,.6);
+    padding:10px 10px;
+    color: var(--muted);
+    background: rgba(125,211,252,.06);
+    border-radius: 12px;
+  }
+  footer{
+    margin:18px 0 0;
+    color: var(--muted);
+    font-size:12px;
+    text-align:center;
+  }
+  .sparkle{
+    display:inline-block;
+    animation: sparkle 2.2s ease-in-out infinite;
+  }
+  @keyframes sparkle{
+    0%,100%{transform: translateY(0); opacity:1}
+    50%{transform: translateY(-2px); opacity:.85}
+  }
+  .smallnote{font-size:11px;color:var(--muted)}
+  .hr{height:1px;background:var(--line);margin:12px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="titlebar">
+      <div class="brand">
+        <div class="logo">SB</div>
+        <div>
+          <h1>Story Builder Coach</h1>
+          <div class="sub">A gentle, step-by-step writing buddy (works offline • single file • saves progress)</div>
+        </div>
+      </div>
+      <div class="pill" id="statusPill">
+        <span class="sparkle">✨</span>
+        <span>Session: <b id="sessionName">My Story</b></span>
+        <span>•</span>
+        <span>Stars: <b id="stars">0</b></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <section class="card">
+      <h2>
+        <span>1) Pick a mode</span>
+        <span class="badge"><span>🎯</span><span>Goal: <b id="goalWords">120</b> words</span></span>
+      </h2>
+      <div class="body">
+        <div class="tabs" role="tablist" aria-label="Mode tabs">
+          <button class="tab" id="tabPlan" role="tab" aria-selected="true" aria-controls="secPlan">Plan</button>
+          <button class="tab" id="tabDraft" role="tab" aria-selected="false" aria-controls="secDraft">Draft</button>
+          <button class="tab" id="tabImprove" role="tab" aria-selected="false" aria-controls="secImprove">Improve</button>
+          <button class="tab" id="tabTools" role="tab" aria-selected="false" aria-controls="secTools">Tools</button>
+        </div>
+
+        <!-- PLAN -->
+        <div class="section active" id="secPlan" role="tabpanel" aria-labelledby="tabPlan">
+          <div class="hint">We’ll build your story like LEGO: one piece at a time. Start small. You’re allowed to change anything later.</div>
+          <div class="hr"></div>
+
+          <div class="two">
+            <div>
+              <label for="genre">Story type</label>
+              <select id="genre">
+                <option>Adventure</option>
+                <option>Funny</option>
+                <option>Mystery</option>
+                <option>Sports</option>
+                <option>School life</option>
+                <option>Fantasy</option>
+                <option>Science fiction</option>
+              </select>
+            </div>
+            <div>
+              <label for="difficulty">Coach level</label>
+              <select id="difficulty">
+                <option value="1">Level 1 (lots of help)</option>
+                <option value="2">Level 2 (some help)</option>
+                <option value="3">Level 3 (you lead)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="two" style="margin-top:10px">
+            <div>
+              <label for="mainChar">Main character (name + 2 traits)</label>
+              <textarea id="mainChar" class="mini" placeholder="Example: Max — brave, curious"></textarea>
+            </div>
+            <div>
+              <label for="sideChar">Side character (name + 2 traits)</label>
+              <textarea id="sideChar" class="mini" placeholder="Example: Zara — funny, fast runner"></textarea>
+            </div>
+          </div>
+
+          <div class="two" style="margin-top:10px">
+            <div>
+              <label for="setting">Setting (where + when)</label>
+              <textarea id="setting" class="mini" placeholder="Example: after school at the old sports oval, windy afternoon"></textarea>
+            </div>
+            <div>
+              <label for="goal">Goal (what do they want?)</label>
+              <textarea id="goal" class="mini" placeholder="Example: win the final match / find the missing dog / get home before dark"></textarea>
+            </div>
+          </div>
+
+          <div style="margin-top:10px">
+            <label for="problem">Problem (what goes wrong?)</label>
+            <textarea id="problem" class="mini" placeholder="Example: the map tears, a storm hits, the trophy disappears, a friend gets upset"></textarea>
+          </div>
+
+          <div class="two" style="margin-top:10px">
+            <div>
+              <label for="attempts">Attempts (2–3 tries to fix it)</label>
+              <textarea id="attempts" class="mini" placeholder="Try 1… Try 2… Try 3…"></textarea>
+            </div>
+            <div>
+              <label for="resolution">Resolution (how is it solved?)</label>
+              <textarea id="resolution" class="mini" placeholder="Example: teamwork + a clever idea + small sacrifice"></textarea>
+            </div>
+          </div>
+
+          <div style="margin-top:10px">
+            <label for="ending">Ending (how do they feel? what changed?)</label>
+            <textarea id="ending" class="mini" placeholder="Example: proud, relieved, learned to ask for help"></textarea>
+          </div>
+
+          <div class="row" style="margin-top:12px">
+            <button class="btn good" id="btnGenerate">Make my outline →</button>
+            <button class="btn secondary" id="btnRandom">Give me ideas</button>
+            <button class="btn secondary" id="btnSave">Save</button>
+          </div>
+
+          <div class="hint smallnote">
+            Tip: If it feels hard to think of ideas, press <b>Give me ideas</b> and then tweak them. That still counts as your story.
+          </div>
+        </div>
+
+        <!-- DRAFT -->
+        <div class="section" id="secDraft" role="tabpanel" aria-labelledby="tabDraft">
+          <div class="kpi">
+            <div class="k"><div class="n" id="wc">0</div><div class="t">Words</div></div>
+            <div class="k"><div class="n" id="sc">0</div><div class="t">Sentences</div></div>
+            <div class="k"><div class="n" id="pc">0</div><div class="t">Paragraphs</div></div>
+            <div class="k"><div class="n" id="flow">0%</div><div class="t">Story flow</div></div>
+          </div>
+
+          <div style="margin-top:12px">
+            <label for="draft">Write your story draft</label>
+            <textarea id="draft" placeholder="Start with: ‘One day…’ or ‘It was…’"></textarea>
+          </div>
+
+          <div class="row" style="margin-top:12px">
+            <button class="btn good" id="btnAnalyze">Analyze & coach me</button>
+            <button class="btn secondary" id="btnPrompt">Give me a starter sentence</button>
+            <button class="btn secondary" id="btnAddParagraph">Add a paragraph helper</button>
+          </div>
+
+          <div class="hint" id="draftHint"></div>
+
+          <div class="hr"></div>
+          <div class="quote" id="microCoach">
+            Micro-coach: Try adding <b>1 feeling</b> and <b>1 action</b> to your next sentence. Example: “Max ran.” → “Max sprinted, heart thumping, as the wind slapped his face.”
+          </div>
+        </div>
+
+        <!-- IMPROVE -->
+        <div class="section" id="secImprove" role="tabpanel" aria-labelledby="tabImprove">
+          <div class="hint">This is where we level up. Pick a card and upgrade your story one piece at a time.</div>
+          <div class="hr"></div>
+
+          <div class="scoreline">
+            <span class="chip" id="chipPos">🙂 Coach: ready</span>
+            <span class="chip" id="chipGoal">🎯 Word goal: 120</span>
+            <span class="chip" id="chipStars">⭐ Stars: 0</span>
+          </div>
+
+          <div class="bar" style="margin-top:10px"><div id="progressBar"></div></div>
+          <div class="hint smallnote" id="progressText">Write a little, then analyze. Tiny upgrades = big stories.</div>
+
+          <div class="hr"></div>
+          <div class="list" id="improveList"></div>
+        </div>
+
+        <!-- TOOLS -->
+        <div class="section" id="secTools" role="tabpanel" aria-labelledby="tabTools">
+          <div class="hint">Tools to help when you feel stuck (or when you want your sentences to be less “lazy”).</div>
+          <div class="hr"></div>
+
+          <div>
+            <label for="sentencePick">Sentence stretcher</label>
+            <textarea id="sentencePick" class="mini" placeholder="Paste one sentence from your story here."></textarea>
+            <div class="row" style="margin-top:10px">
+              <button class="btn good" id="btnStretch">Stretch this sentence</button>
+              <button class="btn secondary" id="btnTone">Make it more exciting</button>
+              <button class="btn secondary" id="btnCalm">Make it calmer</button>
+            </div>
+            <div class="hint" id="stretchOut"></div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="two">
+            <div class="item">
+              <h3>Export / Backup</h3>
+              <p>Download your plan + story to keep it safe (or share with Mum/Dad/teacher).</p>
+              <div class="row" style="margin-top:10px">
+                <button class="btn secondary" id="btnDownloadTxt">Download story (.txt)</button>
+                <button class="btn secondary" id="btnDownloadJson">Download plan (.json)</button>
+              </div>
+            </div>
+            <div class="item">
+              <h3>Future: Scan my handwriting (OMR)</h3>
+              <p>This version is offline-only. Later we can add a “Scan photo” button that runs OCR/OMR (usually needs a server or WASM library). A placeholder is ready.</p>
+              <div class="row" style="margin-top:10px">
+                <button class="btn warn" id="btnOMR" title="Placeholder only (no scanning yet)">📷 Scan (coming later)</button>
+                <button class="btn bad" id="btnReset">Reset everything</button>
+              </div>
+              <div class="smallnote" style="margin-top:8px" id="omrNote"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <aside class="card">
+      <h2>
+        <span>2) Your outline + coach notes</span>
+        <span class="badge"><span>🧠</span><span>Confidence: <b id="confidence">0%</b></span></span>
+      </h2>
+      <div class="body">
+        <div class="item">
+          <h3>Outline (auto-made from your plan)</h3>
+          <textarea id="outline" class="mini" placeholder="Press “Make my outline” in Plan mode."></textarea>
+          <div class="row" style="margin-top:10px">
+            <button class="btn secondary" id="btnCopyOutline">Copy outline</button>
+            <button class="btn secondary" id="btnToDraft">Use outline in Draft</button>
+          </div>
+          <div class="smallnote" style="margin-top:8px">Tip: Copy the outline, then turn each line into 2–3 sentences.</div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="item">
+          <h3>Coach voice</h3>
+          <p id="coachVoice">I’m here to help. We’re going to build your story with clear steps. Small wins count.</p>
+          <div class="scoreline">
+            <span class="chip good" id="chipPraise">✅ You showed up</span>
+            <span class="chip" id="chipNext">Next: Plan → Outline</span>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="item">
+          <h3>Quick checklist</h3>
+          <p id="checklist">Character • Setting • Goal • Problem • Attempts • Resolution • Ending</p>
+          <div class="hint smallnote">When you have all 7, your story will feel “real” to readers.</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    Made for kids who read well but feel stuck when writing. Tip: do 8 minutes a day, not 60 minutes once.
+  </footer>
+</main>
+
+<script>
+(() => {
+  // ---------- Storage ----------
+  const KEY = "story_builder_coach_v1";
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    sessionName: "My Story",
+    stars: 0,
+    goalWords: 120,
+    genre: "Adventure",
+    difficulty: 1,
+    plan: { mainChar:"", sideChar:"", setting:"", goal:"", problem:"", attempts:"", resolution:"", ending:"" },
+    outline: "",
+    draft: "",
+    lastAnalysis: null
+  };
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(!raw) return;
+      const saved = JSON.parse(raw);
+      Object.assign(state, saved);
+    }catch(e){}
+  }
+  function save(){
+    localStorage.setItem(KEY, JSON.stringify(state));
+    toast("Saved ✅");
+  }
+
+  // ---------- UI helpers ----------
+  function toast(msg){
+    const pill = $("statusPill");
+    const old = pill.innerHTML;
+    pill.innerHTML = `<span class="sparkle">✨</span><span>${escapeHtml(msg)}</span>`;
+    setTimeout(() => {
+      pill.innerHTML = old;
+      refreshTop();
+    }, 1100);
+  }
+  function escapeHtml(s){
+    return (s||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+  }
+  function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+
+  function setTab(activeId){
+    const tabs = ["Plan","Draft","Improve","Tools"];
+    for(const t of tabs){
+      const tab = $("tab"+t);
+      const sec = $("sec"+t);
+      const on = (tab.id===activeId);
+      tab.setAttribute("aria-selected", on ? "true":"false");
+      sec.classList.toggle("active", on);
+    }
+  }
+
+  // ---------- Random ideas ----------
+  const ideaBank = {
+    names: ["Max","Zara","Kai","Mia","Leo","Ava","Noah","Ruby","Finn","Eli","Sophie","Aria","Toby","Hazel"],
+    traits: ["brave","curious","funny","careful","kind","stubborn","creative","fast","honest","loyal","clever","shy"],
+    settings: [
+      "after school at the oval during a windy afternoon",
+      "in a busy shopping centre just before closing time",
+      "at a beach rockpool on a hot day",
+      "in a rainy backyard with puddles everywhere",
+      "on a quiet train ride at dusk",
+      "inside a museum where the lights flicker"
+    ],
+    goals: [
+      "win the final match",
+      "find a missing pet",
+      "deliver a secret message",
+      "fix something before anyone notices",
+      "help a friend who is worried",
+      "solve a strange mystery"
+    ],
+    problems: [
+      "the map tears right in the middle",
+      "their friend gets upset and walks away",
+      "the power goes out",
+      "a storm suddenly hits",
+      "the important item disappears",
+      "they make a mistake and must fix it"
+    ],
+    resolutions: [
+      "they work as a team and use a clever plan",
+      "they apologise honestly and make things right",
+      "they notice a small clue and follow it",
+      "they stay calm, ask for help, and try again",
+      "they sacrifice something small to help someone else"
+    ],
+    endings: [
+      "they feel proud because they didn’t give up",
+      "they learn that teamwork is stronger than talent",
+      "they feel relieved and a little wiser",
+      "they laugh about it later and remember the lesson"
+    ],
+    starters: [
+      "One day after school, everything changed when…",
+      "It was meant to be an easy day, but then…",
+      "Max didn’t believe in luck—until today.",
+      "The wind carried a strange sound across the oval."
+    ],
+    transitions: [
+      "First,","Then,","After that,","Suddenly,","Meanwhile,","Because of that,","In the end,"
+    ]
+  };
+
+  function randomPick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  function fillRandom(){
+    const main = `${randomPick(ideaBank.names)} — ${randomPick(ideaBank.traits)}, ${randomPick(ideaBank.traits)}`;
+    const side = `${randomPick(ideaBank.names)} — ${randomPick(ideaBank.traits)}, ${randomPick(ideaBank.traits)}`;
+    state.plan.mainChar = main;
+    state.plan.sideChar = side;
+    state.plan.setting = randomPick(ideaBank.settings);
+    state.plan.goal = randomPick(ideaBank.goals);
+    state.plan.problem = randomPick(ideaBank.problems);
+    state.plan.attempts = "Try 1…\nTry 2…\nTry 3…";
+    state.plan.resolution = randomPick(ideaBank.resolutions);
+    state.plan.ending = randomPick(ideaBank.endings);
+    syncPlanToUI();
+    toast("Ideas loaded 💡");
+  }
+
+  // ---------- Outline generation ----------
+  function makeOutline(){
+    const p = state.plan;
+    const level = Number(state.difficulty);
+    const g = state.genre;
+
+    const need = (s) => (s && s.trim().length>0) ? s.trim() : "___";
+    const main = need(p.mainChar);
+    const side = need(p.sideChar);
+    const setting = need(p.setting);
+    const goal = need(p.goal);
+    const problem = need(p.problem);
+    const attempts = need(p.attempts);
+    const resolution = need(p.resolution);
+    const ending = need(p.ending);
+
+    const lines = [];
+    lines.push(`TITLE IDEA: The ${g} of ${main.split("—")[0].trim()}`);
+    lines.push(`BEGINNING: Introduce ${main} and ${side}. Show the setting: ${setting}.`);
+    lines.push(`GOAL: The main character wants to ${goal}.`);
+    lines.push(`PROBLEM: But then… ${problem}.`);
+    lines.push(`MIDDLE (Attempts):`);
+    // attempt scaffolding
+    if(level === 1){
+      lines.push(`- Try 1: They try something simple. It almost works, but… (add a small twist)`);
+      lines.push(`- Try 2: They ask for help or get a clue. It still fails because… (add a bigger obstacle)`);
+      lines.push(`- Try 3: They change their plan and show courage. They’re close, but… (final challenge)`);
+    } else if(level === 2){
+      lines.push(`- Try 1: ______`);
+      lines.push(`- Try 2: ______`);
+      lines.push(`- Try 3: ______`);
+    } else {
+      lines.push(`- Attempts: ${attempts.replace(/\n/g," / ")}`);
+    }
+    lines.push(`CLIMAX: The biggest moment happens. The character must decide what to do.`);
+    lines.push(`RESOLUTION: ${resolution}.`);
+    lines.push(`ENDING: ${ending}.`);
+
+    const outline = lines.join("\n");
+    state.outline = outline;
+    $("outline").value = outline;
+    awardStar("Outline made");
+    setCoach("Nice! Now turn each outline line into 2–3 sentences.", "Next: Draft → write 1 paragraph");
+    updateChecklist();
+    save();
+  }
+
+  // ---------- Draft analysis ----------
+  function splitSentences(text){
+    // Simple sentence split. Keeps kids' writing tolerant.
+    return text
+      .replace(/\r/g,"")
+      .split(/(?<=[.!?])\s+/)
+      .map(s=>s.trim())
+      .filter(s=>s.length>0);
+  }
+  function wordCount(text){
+    const w = (text||"").trim().match(/[A-Za-zÀ-ÖØ-öø-ÿ']+/g);
+    return w ? w.length : 0;
+  }
+  function paragraphCount(text){
+    const parts = (text||"").trim().split(/\n{2,}/).map(p=>p.trim()).filter(Boolean);
+    return parts.length ? parts.length : ((text||"").trim().length ? 1 : 0);
+  }
+
+  const markers = {
+    setting: ["at ","in ","on ","during ","after ","before ","yesterday","today","tonight","morning","afternoon","evening","rain","wind","sun","street","school","oval","beach","park","house","train"],
+    problem: ["but","however","suddenly","uh oh","problem","wrong","lost","broke","disappeared","storm","stuck","worried","angry","scared"],
+    attempts: ["tried","attempted","decided","planned","next","then","after that","first","second","third","meanwhile"],
+    resolution: ["finally","in the end","so","therefore","solved","fixed","found","returned","apologised","worked together","teamwork","calmed down"],
+    feelings: ["felt","feeling","nervous","excited","worried","proud","relieved","angry","sad","happy","confused","brave","embarrassed"],
+    dialogue: ['"',"said","asked","shouted","whispered","replied"]
+  };
+
+  function containsAny(text, arr){
+    const t = (text||"").toLowerCase();
+    return arr.some(k => t.includes(k));
+  }
+
+  function detectCharacters(text){
+    // Very simple: capitalized words that aren't at sentence start common words.
+    const common = new Set(["I","The","A","An","It","He","She","They","We","My","His","Her","Their","One","Then","After","But","When","Suddenly","Meanwhile","In"]);
+    const hits = [];
+    const words = (text||"").match(/\b[A-Z][a-z]{2,}\b/g) || [];
+    for(const w of words){
+      if(!common.has(w) && !hits.includes(w)) hits.push(w);
+      if(hits.length>=4) break;
+    }
+    return hits;
+  }
+
+  function analyzeDraft(){
+    const text = $("draft").value || "";
+    state.draft = text;
+
+    const wc = wordCount(text);
+    const sentences = splitSentences(text);
+    const sc = sentences.length;
+    const pc = paragraphCount(text);
+
+    const chars = detectCharacters(text);
+    const hasChar = chars.length > 0 || (state.plan.mainChar.trim().length>0);
+    const hasSetting = containsAny(text, markers.setting) || (state.plan.setting.trim().length>0);
+    const hasGoal = (state.plan.goal.trim().length>0) || /want(s|ed)? to|need(s|ed)? to|goal|trying to/i.test(text);
+    const hasProblem = containsAny(text, markers.problem) || (state.plan.problem.trim().length>0);
+    const hasAttempts = containsAny(text, markers.attempts) || (state.plan.attempts.trim().length>0);
+    const hasResolution = containsAny(text, markers.resolution) || (state.plan.resolution.trim().length>0);
+    const hasEnding = (state.plan.ending.trim().length>0) || /learn(ed)?|felt|promise(d)?|from then on|ever since/i.test(text);
+
+    const hasFeelings = containsAny(text, markers.feelings);
+    const hasDialogue = containsAny(text, markers.dialogue);
+
+    // flow score (0-100)
+    let flow = 0;
+    const bits = [hasChar, hasSetting, hasGoal, hasProblem, hasAttempts, hasResolution, hasEnding];
+    flow += bits.filter(Boolean).length * (100/7);
+    // bonus for length + paragraphs + feelings + dialogue
+    if(wc >= 80) flow += 6;
+    if(wc >= state.goalWords) flow += 8;
+    if(pc >= 3) flow += 6;
+    if(hasFeelings) flow += 4;
+    if(hasDialogue) flow += 4;
+    flow = Math.round(clamp(flow, 0, 100));
+
+    // confidence (kid-friendly)
+    let conf = Math.round(clamp((flow*0.65 + Math.min(35, wc/4)), 0, 100));
+
+    state.lastAnalysis = {
+      wc, sc, pc, flow, conf,
+      checks: {hasChar,hasSetting,hasGoal,hasProblem,hasAttempts,hasResolution,hasEnding,hasFeelings,hasDialogue},
+      chars
+    };
+
+    // Update KPIs
+    $("wc").textContent = wc;
+    $("sc").textContent = sc;
+    $("pc").textContent = pc;
+    $("flow").textContent = flow + "%";
+    $("confidence").textContent = conf + "%";
+
+    // Update progress
+    $("progressBar").style.width = clamp((wc/state.goalWords)*100, 0, 100) + "%";
+    $("progressText").textContent = wc < state.goalWords
+      ? `You’re at ${wc} words. Add ${Math.max(0, state.goalWords - wc)} more for the goal.`
+      : `Goal reached! Now upgrade quality: feelings, dialogue, and a stronger problem + resolution.`;
+
+    // Chips
+    $("chipGoal").textContent = "🎯 Word goal: " + state.goalWords;
+    $("chipStars").textContent = "⭐ Stars: " + state.stars;
+
+    // Coach text
+    const praise = [];
+    if(hasChar) praise.push("characters");
+    if(hasSetting) praise.push("setting");
+    if(hasProblem) praise.push("problem");
+    if(hasResolution) praise.push("resolution");
+    if(hasFeelings) praise.push("feelings");
+    if(hasDialogue) praise.push("dialogue");
+
+    const praiseText = praise.length
+      ? `✅ Strong: ${praise.join(", ")}`
+      : "✅ You wrote words on the page — that’s the hardest step.";
+
+    $("chipPraise").textContent = praiseText;
+
+    let next = "Next: add a clear problem + 2 attempts.";
+    if(flow >= 80) next = "Next: add 1 dialogue line and 1 vivid detail (sound/smell/texture).";
+    if(flow >= 92) next = "Next: tighten the ending: how did they change?";
+    $("chipNext").textContent = next;
+
+    // Build improvement cards
+    buildImproveCards(state.lastAnalysis);
+
+    // Award stars for milestones
+    if(wc >= 40) maybeAwardMilestone("First 40 words", "You pushed past the hard start.");
+    if(wc >= state.goalWords) maybeAwardMilestone("Word goal reached", "That’s real stamina.");
+    if(flow >= 70) maybeAwardMilestone("Story structure showing", "Your story is starting to feel like a real book.");
+    if(hasDialogue) maybeAwardMilestone("Dialogue added", "Dialogue makes stories feel alive.");
+
+    save();
+    setTab("tabImprove");
+  }
+
+  const milestoneKey = (name) => "ms_" + name.replace(/\s+/g,"_").toLowerCase();
+  function maybeAwardMilestone(name, reason){
+    const k = milestoneKey(name);
+    if(state[k]) return;
+    state[k] = true;
+    awardStar(name);
+    setCoach(reason, "Pick one Improve card and upgrade it.");
+  }
+
+  function awardStar(reason){
+    state.stars = (state.stars||0) + 1;
+    $("stars").textContent = state.stars;
+    $("chipStars").textContent = "⭐ Stars: " + state.stars;
+    $("chipPos").textContent = "🙂 Coach: great job";
+    toast("Star earned ⭐ ("+reason+")");
+  }
+
+  // ---------- Improve cards ----------
+  function card(title, status, why, exampleBefore, exampleAfter, actionLabel, actionFn){
+    const div = document.createElement("div");
+    div.className = "item";
+    const chipClass = status === "good" ? "good" : status === "warn" ? "warn" : "bad";
+    const icon = status === "good" ? "✅" : status === "warn" ? "⚠️" : "🧩";
+    div.innerHTML = `
+      <h3>${icon} ${escapeHtml(title)} <span class="chip ${chipClass}" style="float:right">${status.toUpperCase()}</span></h3>
+      <p>${escapeHtml(why)}</p>
+      <div class="hr"></div>
+      <div class="two">
+        <div class="quote"><b>Before:</b><br>${escapeHtml(exampleBefore)}</div>
+        <div class="quote"><b>After:</b><br>${escapeHtml(exampleAfter)}</div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn good">${escapeHtml(actionLabel)}</button>
+      </div>
+    `;
+    div.querySelector("button").addEventListener("click", actionFn);
+    return div;
+  }
+
+  function buildImproveCards(a){
+    const list = $("improveList");
+    list.innerHTML = "";
+    if(!a){
+      list.innerHTML = `<div class="item"><h3>Analyze your draft first</h3><p>Go to Draft → “Analyze & coach me”.</p></div>`;
+      return;
+    }
+
+    const text = state.draft || "";
+    const p = state.plan || {};
+    const lvl = Number(state.difficulty);
+
+    const checks = a.checks;
+    const basicExample = (t) => t;
+
+    // Character card
+    list.appendChild(card(
+      "Characters (who is this about?)",
+      checks.hasChar ? "good" : "bad",
+      checks.hasChar ? "Nice — I can see who the story follows." : "Readers need a main character with a name and traits.",
+      `Someone went to a place.`,
+      `Max (brave, curious) stepped onto the oval, checking over his shoulder.`,
+      "Add character details",
+      () => {
+        const name = (p.mainChar||"Max").split("—")[0].trim() || "Max";
+        insertAtTop(`${name} ( ${suggestTraits()} ) `);
+      }
+    ));
+
+    // Setting card
+    list.appendChild(card(
+      "Setting (where + when?)",
+      checks.hasSetting ? "good" : "warn",
+      checks.hasSetting ? "Good — I can picture the place/time." : "Add where and when so it feels real.",
+      `They met outside.`,
+      `After school at the windy oval, the grass bent like waves.`,
+      "Add a setting sentence",
+      () => insertAtTop(suggestSettingLine())
+    ));
+
+    // Goal card
+    list.appendChild(card(
+      "Goal (what do they want?)",
+      checks.hasGoal ? "good" : "warn",
+      checks.hasGoal ? "Goal is clear." : "Add a goal so readers know what to hope for.",
+      `They were there.`,
+      `Max wanted to ${p.goal && p.goal.trim() ? p.goal.trim() : "win the final match"} — and he wanted it badly.`,
+      "Add a goal sentence",
+      () => insertAfterFirstParagraph(suggestGoalLine())
+    ));
+
+    // Problem card
+    list.appendChild(card(
+      "Problem (what goes wrong?)",
+      checks.hasProblem ? "good" : "bad",
+      checks.hasProblem ? "Nice — a problem creates tension." : "Stories need a problem. Without it, it feels like nothing happens.",
+      `Everything was fine.`,
+      `But suddenly, ${p.problem && p.problem.trim() ? p.problem.trim() : "the important item disappeared"} — and Max’s stomach dropped.`,
+      "Add a problem twist",
+      () => insertAfterFirstParagraph(suggestProblemLine())
+    ));
+
+    // Attempts card
+    list.appendChild(card(
+      "Attempts (try, fail, try again)",
+      checks.hasAttempts ? "good" : "warn",
+      checks.hasAttempts ? "Great — attempts create the middle of the story." : "Add 2–3 attempts. Each attempt should get harder.",
+      `He tried once and it worked.`,
+      `First, Max tried the easy way… it failed. Then he tried again… worse! Finally, he changed his plan…`,
+      "Add 3 attempts",
+      () => insertBeforeEnding(suggestAttemptsBlock())
+    ));
+
+    // Resolution card
+    list.appendChild(card(
+      "Resolution (how is it solved?)",
+      checks.hasResolution ? "good" : "bad",
+      checks.hasResolution ? "Good — you solved the problem." : "Readers want to see HOW it gets fixed.",
+      `Then it was okay.`,
+      `In the end, they used teamwork and a clever idea to fix it.`,
+      "Add a resolution",
+      () => insertBeforeEnding(suggestResolutionLine())
+    ));
+
+    // Ending card
+    list.appendChild(card(
+      "Ending (how did they change?)",
+      checks.hasEnding ? "good" : "warn",
+      checks.hasEnding ? "Nice — endings feel satisfying." : "Endings feel best when we see feelings + what changed.",
+      `They went home.`,
+      `Max went home proud, because he learned that asking for help is brave.`,
+      "Upgrade the ending",
+      () => replaceEnding(suggestEndingLine())
+    ));
+
+    // Quality boosters (feelings + dialogue + details)
+    list.appendChild(card(
+      "Upgrade: feelings + body reactions",
+      checks.hasFeelings ? "good" : "warn",
+      checks.hasFeelings ? "Feelings are present — great for reader connection." : "Add 2 feeling words and 1 body reaction.",
+      `Max was scared.`,
+      `Max felt nervous — his hands were sweaty and his heart thumped like a drum.`,
+      "Add a feelings line",
+      () => insertSomewhere(suggestFeelingLine())
+    ));
+
+    list.appendChild(card(
+      "Upgrade: dialogue (someone speaks)",
+      checks.hasDialogue ? "good" : "warn",
+      checks.hasDialogue ? "Dialogue makes it feel alive." : "Add one line of speech with a tag (said/asked/whispered).",
+      `They looked around.`,
+      `"We can still fix this," Zara whispered. "We just need a better plan."`,
+      "Add a dialogue line",
+      () => insertSomewhere(suggestDialogueLine())
+    ));
+
+    list.appendChild(card(
+      "Upgrade: vivid detail (sound/smell/texture)",
+      "warn",
+      "Add one sensory detail so the reader can ‘be there’.",
+      `It was windy.`,
+      `The wind hissed through the grass, and the cold air smelled like rain.`,
+      "Add a vivid detail",
+      () => insertSomewhere(suggestDetailLine())
+    ));
+
+    // Summary coach chip
+    const missing = Object.entries(checks)
+      .filter(([k,v]) => ["hasChar","hasSetting","hasGoal","hasProblem","hasAttempts","hasResolution","hasEnding"].includes(k) && !v)
+      .map(([k]) => k.replace("has",""));
+    if(missing.length){
+      $("chipPos").className = "chip warn";
+      $("chipPos").textContent = "🙂 Coach: add " + missing.join(", ");
+    } else {
+      $("chipPos").className = "chip good";
+      $("chipPos").textContent = "🙂 Coach: structure complete";
+    }
+  }
+
+  // ---------- Sentence tools ----------
+  const adjectives = ["huge","tiny","shiny","muddy","cracked","ancient","mysterious","bright","noisy","silent","icy","steamy"];
+  const verbs = ["sprinted","stumbled","whispered","grabbed","snatched","peeked","zig-zagged","glared","laughed","groaned","sighed","shivered"];
+  const feelings = ["nervous","excited","worried","proud","relieved","embarrassed","furious","curious","hopeful","confused"];
+  const reactions = ["heart thumping","hands sweaty","knees wobbly","stomach flipping","cheeks burning","breath catching"];
+  const sounds = ["hissed","rattled","buzzed","thudded","crackled","whooshed"];
+  const smells = ["smelled like rain","smelled like hot chips","smelled dusty","smelled salty like the sea","smelled like grass","smelled smoky"];
+
+  function suggestTraits(){
+    return randomPick(traitsList()) + ", " + randomPick(traitsList());
+  }
+  function traitsList(){ return ["brave","curious","kind","stubborn","clever","funny","careful","loyal","fast","quiet","creative","determined"]; }
+
+  function suggestSettingLine(){
+    const p = state.plan;
+    const base = p.setting && p.setting.trim() ? p.setting.trim() : randomPick(ideaBank.settings);
+    return `After a moment, the reader can see where they are: ${base}.`;
+  }
+  function suggestGoalLine(){
+    const p = state.plan;
+    const g = p.goal && p.goal.trim() ? p.goal.trim() : randomPick(ideaBank.goals);
+    return `The goal was simple: they wanted to ${g}.`;
+  }
+  function suggestProblemLine(){
+    const p = state.plan;
+    const pr = p.problem && p.problem.trim() ? p.problem.trim() : randomPick(ideaBank.problems);
+    return `But then, ${pr} — and everything got harder.`;
+  }
+  function suggestAttemptsBlock(){
+    const name = (state.plan.mainChar||"Max").split("—")[0].trim() || "Max";
+    const t1 = `First, ${name} tried the easy idea… but it didn’t work.`;
+    const t2 = `Then, they tried something smarter… but a new problem appeared.`;
+    const t3 = `Finally, ${name} changed the plan and took a risk.`;
+    return `${t1}\n${t2}\n${t3}`;
+  }
+  function suggestResolutionLine(){
+    const r = state.plan.resolution && state.plan.resolution.trim() ? state.plan.resolution.trim() : randomPick(ideaBank.resolutions);
+    return `In the end, ${r}.`;
+  }
+  function suggestEndingLine(){
+    const name = (state.plan.mainChar||"Max").split("—")[0].trim() || "Max";
+    const e = state.plan.ending && state.plan.ending.trim() ? state.plan.ending.trim() : randomPick(ideaBank.endings);
+    return `${name} walked away ${randomPick(feelings)}, because ${e}.`;
+  }
+  function suggestFeelingLine(){
+    const name = (state.plan.mainChar||"Max").split("—")[0].trim() || "Max";
+    return `${name} felt ${randomPick(feelings)} — ${randomPick(reactions)}.`;
+  }
+  function suggestDialogueLine(){
+    const side = (state.plan.sideChar||"Zara").split("—")[0].trim() || "Zara";
+    const line = `"We can do this," ${side} said. "Let’s try one more time."`;
+    return line;
+  }
+  function suggestDetailLine(){
+    return `The air ${randomPick(smells)}, and something nearby ${randomPick(sounds)} softly.`;
+  }
+
+  function stretchSentence(mode){
+    const s = ($("sentencePick").value || "").trim();
+    if(!s){
+      $("stretchOut").innerHTML = "Paste one sentence above first.";
+      return;
+    }
+    const base = s.replace(/\s+/g," ").trim();
+    const addAdj = randomPick(adjectives);
+    const addVerb = randomPick(verbs);
+    const addFeel = randomPick(feelings);
+    const addReact = randomPick(reactions);
+
+    let out = "";
+    if(mode === "exciting"){
+      out = `${base} → ${base.replace(/\b(went|ran|walked|looked|got)\b/i, addVerb)} — ${addReact}, ${addFeel}, and ready to act.`;
+    } else if(mode === "calm"){
+      out = `${base} → ${base} The world felt quieter, and the air ${randomPick(smells)}.`;
+    } else {
+      out = `${base}\n\nTry this upgraded version:\n• Add a vivid verb: ${addVerb}\n• Add a detail: a ${addAdj} thing\n• Add a feeling + body reaction: ${addFeel} (${addReact})\n\nExample upgrade:\n${base} → ${base} Then, with a ${addAdj} breath, the character ${addVerb}, feeling ${addFeel} — ${addReact}.`;
+    }
+    $("stretchOut").innerHTML = escapeHtml(out).replaceAll("\n","<br>");
+    awardStar("Sentence upgraded");
+    save();
+  }
+
+  // ---------- Insert helpers ----------
+  function getDraft(){ return $("draft").value || ""; }
+  function setDraft(t){ $("draft").value = t; state.draft = t; updateDraftKPIs(); save(); }
+
+  function insertAtTop(line){
+    const t = getDraft();
+    const newT = (line.trim() + "\n" + (t.trim() ? t : "")).trim() + "\n";
+    setDraft(newT);
+    toast("Added at top ✅");
+  }
+  function insertAfterFirstParagraph(line){
+    const t = getDraft().replace(/\r/g,"");
+    if(!t.trim()){
+      setDraft(line.trim()+"\n");
+      return;
+    }
+    const parts = t.split(/\n{2,}/);
+    parts[0] = parts[0].trim() + "\n" + line.trim();
+    setDraft(parts.join("\n\n").trim()+"\n");
+    toast("Added near beginning ✅");
+  }
+  function insertBeforeEnding(block){
+    const t = getDraft().replace(/\r/g,"");
+    if(!t.trim()){
+      setDraft(block.trim()+"\n");
+      return;
+    }
+    const parts = t.split(/\n{2,}/).map(p=>p.trim()).filter(Boolean);
+    if(parts.length <= 1){
+      setDraft((t.trim()+"\n\n"+block.trim()).trim()+"\n");
+      return;
+    }
+    parts.splice(parts.length-1, 0, block.trim());
+    setDraft(parts.join("\n\n").trim()+"\n");
+    toast("Added to the middle ✅");
+  }
+  function replaceEnding(line){
+    const t = getDraft().replace(/\r/g,"");
+    if(!t.trim()){
+      setDraft(line.trim()+"\n");
+      return;
+    }
+    const parts = t.split(/\n{2,}/).map(p=>p.trim()).filter(Boolean);
+    if(parts.length === 0){
+      setDraft(line.trim()+"\n");
+      return;
+    }
+    parts[parts.length-1] = line.trim();
+    setDraft(parts.join("\n\n").trim()+"\n");
+    toast("Ending upgraded ✅");
+  }
+  function insertSomewhere(line){
+    const t = getDraft().replace(/\r/g,"");
+    if(!t.trim()){
+      setDraft(line.trim()+"\n");
+      return;
+    }
+    // Insert after a random sentence-ish point
+    const parts = t.split(/\n{2,}/);
+    const idx = Math.min(parts.length-1, Math.floor(Math.random()*parts.length));
+    parts[idx] = parts[idx].trim() + "\n" + line.trim();
+    setDraft(parts.join("\n\n").trim()+"\n");
+    toast("Added detail ✅");
+  }
+
+  // ---------- Draft helpers ----------
+  function starterSentence(){
+    const s = randomPick(ideaBank.starters);
+    const t = getDraft();
+    setDraft((t + (t.endsWith("\n") || !t ? "" : "\n") + s + "\n").trim() + "\n");
+    awardStar("Starter sentence used");
+  }
+  function addParagraphHelper(){
+    const next = randomPick(ideaBank.transitions) + " ";
+    const t = getDraft();
+    setDraft((t + (t.endsWith("\n\n") ? "" : "\n\n") + next).trimEnd());
+    toast("Paragraph starter added 🧱");
+  }
+
+  function updateDraftKPIs(){
+    const text = getDraft();
+    const wc = wordCount(text);
+    const sc = splitSentences(text).length;
+    const pc = paragraphCount(text);
+    $("wc").textContent = wc;
+    $("sc").textContent = sc;
+    $("pc").textContent = pc;
+
+    const flow = state.lastAnalysis ? state.lastAnalysis.flow : Math.round(clamp((wc/state.goalWords)*70,0,70));
+    $("flow").textContent = flow + "%";
+
+    // gentle hint
+    const remaining = Math.max(0, state.goalWords - wc);
+    const lvl = Number(state.difficulty);
+    let hint = "";
+    if(wc === 0){
+      hint = "Start tiny: write 2 sentences about the character and setting. That’s enough to begin.";
+    } else if(wc < 50){
+      hint = `Nice start. Add a PROBLEM sentence next. (${remaining} words to goal.)`;
+    } else if(wc < state.goalWords){
+      hint = `Keep going. Add 2 attempts + 1 resolution. (${remaining} words to goal.)`;
+    } else {
+      hint = `Goal reached. Now upgrade: feelings + dialogue + vivid details.`;
+    }
+    if(lvl === 1) hint += " (You can use Improve cards if you’re stuck.)";
+    $("draftHint").textContent = hint;
+
+    refreshTop();
+  }
+
+  // ---------- Coach voice ----------
+  function setCoach(text, next){
+    $("coachVoice").textContent = text;
+    $("chipNext").textContent = next || $("chipNext").textContent;
+  }
+
+  function updateChecklist(){
+    const p = state.plan;
+    const ok = (v) => (v||"").trim().length>0;
+    const items = [
+      ["Character", ok(p.mainChar)],
+      ["Setting", ok(p.setting)],
+      ["Goal", ok(p.goal)],
+      ["Problem", ok(p.problem)],
+      ["Attempts", ok(p.attempts)],
+      ["Resolution", ok(p.resolution)],
+      ["Ending", ok(p.ending)]
+    ];
+    $("checklist").textContent = items.map(([n,pass]) => pass ? n : (n+" (missing)")).join(" • ");
+  }
+
+  // ---------- Top status ----------
+  function refreshTop(){
+    $("sessionName").textContent = state.sessionName || "My Story";
+    $("stars").textContent = state.stars || 0;
+    $("goalWords").textContent = state.goalWords || 120;
+    $("chipGoal").textContent = "🎯 Word goal: " + (state.goalWords || 120);
+  }
+
+  // ---------- Sync UI ↔ state ----------
+  function syncPlanToUI(){
+    $("genre").value = state.genre || "Adventure";
+    $("difficulty").value = String(state.difficulty || 1);
+    $("mainChar").value = state.plan.mainChar || "";
+    $("sideChar").value = state.plan.sideChar || "";
+    $("setting").value = state.plan.setting || "";
+    $("goal").value = state.plan.goal || "";
+    $("problem").value = state.plan.problem || "";
+    $("attempts").value = state.plan.attempts || "";
+    $("resolution").value = state.plan.resolution || "";
+    $("ending").value = state.plan.ending || "";
+    $("outline").value = state.outline || "";
+    $("draft").value = state.draft || "";
+  }
+  function syncUIToPlan(){
+    state.genre = $("genre").value;
+    state.difficulty = Number($("difficulty").value);
+    state.plan.mainChar = $("mainChar").value;
+    state.plan.sideChar = $("sideChar").value;
+    state.plan.setting = $("setting").value;
+    state.plan.goal = $("goal").value;
+    state.plan.problem = $("problem").value;
+    state.plan.attempts = $("attempts").value;
+    state.plan.resolution = $("resolution").value;
+    state.plan.ending = $("ending").value;
+    state.outline = $("outline").value;
+    state.draft = $("draft").value;
+    state.goalWords = Number(state.goalWords || 120);
+  }
+
+  // ---------- Export ----------
+  function download(filename, content, mime){
+    const blob = new Blob([content], {type: mime || "text/plain"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 800);
+  }
+
+  // ---------- OMR placeholder ----------
+  function omrPlaceholder(){
+    $("omrNote").textContent =
+      "Placeholder: Later we can add OCR/OMR using a library (e.g., Tesseract.js) or a small server API. For now, paste typed text into Draft.";
+    toast("Scan not added yet 📷");
+  }
+
+  // ---------- Events ----------
+  function bind(){
+    // Tabs
+    $("tabPlan").addEventListener("click", ()=>setTab("tabPlan"));
+    $("tabDraft").addEventListener("click", ()=>setTab("tabDraft"));
+    $("tabImprove").addEventListener("click", ()=>setTab("tabImprove"));
+    $("tabTools").addEventListener("click", ()=>setTab("tabTools"));
+
+    // Plan buttons
+    $("btnRandom").addEventListener("click", () => { syncUIToPlan(); fillRandom(); });
+    $("btnGenerate").addEventListener("click", () => { syncUIToPlan(); makeOutline(); });
+    $("btnSave").addEventListener("click", () => { syncUIToPlan(); save(); updateChecklist(); });
+
+    // Draft buttons
+    $("btnAnalyze").addEventListener("click", () => { syncUIToPlan(); analyzeDraft(); });
+    $("btnPrompt").addEventListener("click", starterSentence);
+    $("btnAddParagraph").addEventListener("click", addParagraphHelper);
+
+    // Outline buttons
+    $("btnCopyOutline").addEventListener("click", async () => {
+      try{
+        await navigator.clipboard.writeText($("outline").value || "");
+        toast("Outline copied 📋");
+      }catch(e){
+        toast("Copy not allowed here");
+      }
+    });
+    $("btnToDraft").addEventListener("click", () => {
+      const out = ($("outline").value || "").trim();
+      if(!out){ toast("Make an outline first"); return; }
+      const starter = out.split("\n").map(l => l.startsWith("-") ? l.replace(/^-+\s*/,"") : l).join("\n");
+      const t = getDraft();
+      const merged = (t.trim()? (t.trim()+"\n\n") : "") + "OUTLINE (turn each line into 2–3 sentences):\n" + starter + "\n\nSTORY:\n";
+      setDraft(merged);
+      setTab("tabDraft");
+      toast("Outline inserted ✅");
+    });
+
+    // Tools
+    $("btnStretch").addEventListener("click", ()=>stretchSentence("normal"));
+    $("btnTone").addEventListener("click", ()=>stretchSentence("exciting"));
+    $("btnCalm").addEventListener("click", ()=>stretchSentence("calm"));
+    $("btnDownloadTxt").addEventListener("click", ()=>download("story.txt", $("draft").value || "", "text/plain"));
+    $("btnDownloadJson").addEventListener("click", ()=>download("story_plan.json", JSON.stringify(state, null, 2), "application/json"));
+    $("btnOMR").addEventListener("click", omrPlaceholder);
+
+    $("btnReset").addEventListener("click", () => {
+      if(!confirm("Reset everything? This clears saved progress on this device.")) return;
+      localStorage.removeItem(KEY);
+      location.reload();
+    });
+
+    // Live updates
+    $("draft").addEventListener("input", () => { syncUIToPlan(); updateDraftKPIs(); });
+    ["mainChar","sideChar","setting","goal","problem","attempts","resolution","ending","genre","difficulty","outline"].forEach(id=>{
+      $(id).addEventListener("input", () => { syncUIToPlan(); updateChecklist(); });
+      $(id).addEventListener("change", () => { syncUIToPlan(); updateChecklist(); });
+    });
+  }
+
+  // ---------- Init ----------
+  load();
+  syncPlanToUI();
+  refreshTop();
+  updateChecklist();
+  updateDraftKPIs();
+  buildImproveCards(state.lastAnalysis);
+
+  // Slightly adapt the goal by coach level (more ambitious as help fades)
+  const lvl = Number(state.difficulty || 1);
+  state.goalWords = lvl===1 ? 120 : (lvl===2 ? 160 : 220);
+  $("goalWords").textContent = state.goalWords;
+  $("chipGoal").textContent = "🎯 Word goal: " + state.goalWords;
+
+  bind();
+})();
+</script>
+</body>
+</html>
